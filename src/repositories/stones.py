@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.db.models.stone_table import Stone
@@ -9,6 +9,10 @@ from src.schemas.stone_model import StoneCreate, StoneGet
 
 
 class StoneRepository(ABC):
+
+    @abstractmethod
+    async def stone_reservation(self, stone_id: int, quantity: int) -> bool:
+        pass
 
     @abstractmethod
     async def get_stone_from_name(self, stonename: str) -> Stone | None:
@@ -34,6 +38,14 @@ class SqlAlchemyStoneRepository(StoneRepository):
 
     def __init__(self, session: AsyncSession):
         self.session = session
+
+    async def stone_reservation(self, stone_id: int, quantity: int) -> bool:
+        reservation = await self.session.execute(
+            update(Stone).where(Stone.id==stone_id, Stone.quantity>=quantity).values(quantity = Stone.quantity - quantity)
+        )
+
+        return reservation.rowcount == 1
+
 
     async def get_stones(self) -> list[Stone]:
         result = await self.session.execute(select(Stone))

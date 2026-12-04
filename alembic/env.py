@@ -15,6 +15,8 @@ from src.db.base import Base
 from src.db.models.user_table import Users
 from src.db.models.stone_table import Stone
 from src.db.models.stone_image_table import StoneImage
+from src.db.models.orders_table import Orders
+from src.db.models.order_item_table import OrderItem
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
