@@ -20,7 +20,7 @@ async def get_user_repository(session: AsyncSession = Depends(get_async_session)
 async def get_user_service(repo: SqlAlchemyUsersRepository=Depends(get_user_repository)) -> UserService:
     return UserService(repo)
 
-@user_router.get("/", response_model=list[UserGet])
+@user_router.get("/all", response_model=list[UserGet])
 async def get_all_users(service: UserService = Depends(get_user_service)):
     return await service.get_users()
 

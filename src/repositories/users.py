@@ -24,6 +24,9 @@ class UserRepository(ABC):
     async def create_user(self, username: str, password_hash: str) -> Users:
         pass
 
+    @abstractmethod
+    async def get_email_by_user_id(self, user_id: int) -> Users | None:
+        pass
 
 class SqlAlchemyUsersRepository(UserRepository):
     
@@ -48,3 +51,8 @@ class SqlAlchemyUsersRepository(UserRepository):
         await self.session.commit()
         await self.session.refresh(new_user)
         return new_user
+
+    async def get_email_by_user_id(self, user_id: int) -> Users | None:
+        result = await self.session.execute(select(Users.email).where(Users.id==user_id))
+
+        return result.scalar_one_or_none()
